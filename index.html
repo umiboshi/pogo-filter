@@ -181,6 +181,15 @@ const IV_GROUPS = ["atk", "def", "hp"]; // チップには数字だけ表示す�
 
 // 組み込みプリセット（state の形で書く：inc=含む, exc=除外）
 const PRESETS = {
+  // ボックス整理の手順（①〜⑥）。検索したら、ヒットしたポケモンに同名タグを付ける
+  "①かこ": { raw: "年2016,年2017,年2018,年2019,年2020" },
+  "②さいず": { inc: ["xxs", "xxl"] },
+  "③れあ": { raw: "色違い,キラ,伝説のポケモン,まぼろし,ウルトラビースト,だいまっくす,きょだいまっくす," +
+                   "しゃどう,らいと,とくべつ,はいけい,ろけーしょんはいけい,すごいとっくん" },
+  "④こうこたい": { inc: ["3*", "4*"] },
+  "⑤pvpこうほ": { inc: ["0こうげき", "1こうげき", "3ぼうぎょ", "4ぼうぎょ", "3hp", "4hp"], exc: ["#"], cp: ["", 2500] },
+  "⑥きょり": { raw: "!#&きょり100-" },
+  "⑥わざ": { raw: "!#&@わざ" },
   "送る候補": { exc: ["色違い", "しゃどう", "らいと", "伝説のポケモン", "まぼろし", "キラ",
                      "お気に入り", "4*", "3*", "こうかん", "とくべつ", "だいまっくす"] },
   "100%": { inc: ["4*"] },
@@ -198,8 +207,14 @@ const PRESETS = {
 
 // ===== 自分のタグ（ブラウザ内に保存。検索では "#タグ名"、"#" だけならタグ付き全部） =====
 const TAG_KEY = "pogo-filter-tags";
+// ボックス整理の手順で使うタグ（保存済み一覧が無い端末ではこの5つが最初から並ぶ）
+const DEFAULT_TAGS = ["かこ", "さいず", "れあ", "こうこたい", "pvpこうほ"];
 function loadTags() {
-  try { return JSON.parse(localStorage.getItem(TAG_KEY)) || []; } catch (e) { return []; }
+  try {
+    const raw = localStorage.getItem(TAG_KEY);
+    if (raw === null) return [...DEFAULT_TAGS];
+    return JSON.parse(raw) || [];
+  } catch (e) { return [...DEFAULT_TAGS]; }
 }
 function saveTags(tags) {
   try { localStorage.setItem(TAG_KEY, JSON.stringify(tags)); } catch (e) { alert("保存できませんでした"); }
